@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-using UnityEngine.UI;
-
 public class PlayerController : MonoBehaviour
 {
     private Rigidbody playerRb;
@@ -13,9 +11,10 @@ public class PlayerController : MonoBehaviour
     public bool gameOver = false;
     private Animator playerAnim;
 
-    [Header("UI Elements")]
-    
-    public GameObject gameOverImage;
+    [Header("Effects")]
+    public ParticleSystem explosionParticle;
+
+    public ParticleSystem dirtParticle;
 
     void Start()
     {
@@ -23,12 +22,6 @@ public class PlayerController : MonoBehaviour
         jumpAction.Enable();
         Physics.gravity *= gravityModifier;
         playerAnim = GetComponent<Animator>();
-
-        // Makes the Game Over image hidden when the game starts
-        if (gameOverImage != null)
-        {
-            gameOverImage.SetActive(false);
-        }
     }
 
     void Update()
@@ -38,6 +31,12 @@ public class PlayerController : MonoBehaviour
             playerRb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
             isOnGround = false;
             playerAnim.SetTrigger("Jump_trig");
+
+            // Stops the running dirt particles when jumping
+            if (dirtParticle != null)
+            {
+                dirtParticle.Stop();
+            }
         }
     }
 
@@ -46,6 +45,12 @@ public class PlayerController : MonoBehaviour
         if (collision.gameObject.CompareTag("Ground"))
         {
             isOnGround = true;
+
+            // Plays the dirt particles when landing back on the ground
+            if (dirtParticle != null)
+            {
+                dirtParticle.Play();
+            }
         }
         else if (collision.gameObject.CompareTag("Obstacle"))
         {
@@ -54,10 +59,16 @@ public class PlayerController : MonoBehaviour
             playerAnim.SetBool("Death_b", true);
             playerAnim.SetInteger("DeathType_int", 1);
 
-            // Activates the Game Over image on your screen
-            if (gameOverImage != null)
+            // Plays the explosion particle effect on impact
+            if (explosionParticle != null)
             {
-                gameOverImage.SetActive(true);
+                explosionParticle.Play();
+            }
+
+            // Stops the dirt particles when dead
+            if (dirtParticle != null)
+            {
+                dirtParticle.Stop();
             }
         }
     }
