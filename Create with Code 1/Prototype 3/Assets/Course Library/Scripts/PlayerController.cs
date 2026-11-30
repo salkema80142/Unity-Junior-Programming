@@ -1,9 +1,11 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
     private Rigidbody playerRb;
+    private AudioSource playerAudio;
     public InputAction jumpAction;
     public float jumpForce = 10;
     public float gravityModifier;
@@ -21,6 +23,7 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         playerRb = GetComponent<Rigidbody>();
+        playerAudio = GetComponent<AudioSource>();
         jumpAction.Enable();
         Physics.gravity *= gravityModifier;
         playerAnim = GetComponent<Animator>();
@@ -33,6 +36,9 @@ public class PlayerController : MonoBehaviour
             playerRb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
             isOnGround = false;
             playerAnim.SetTrigger("Jump_trig");
+
+            // Plays the jump sound
+            playerAudio.PlayOneShot(jumpSound, 1.0f);
 
             // Stops the running dirt particles when jumping
             if (dirtParticle != null)
@@ -60,6 +66,9 @@ public class PlayerController : MonoBehaviour
             gameOver = true;
             playerAnim.SetBool("Death_b", true);
             playerAnim.SetInteger("DeathType_int", 1);
+
+            // Plays the crash sound
+            playerAudio.PlayOneShot(crashSound, 1.0f);
 
             // Plays the explosion particle effect on impact
             if (explosionParticle != null)
